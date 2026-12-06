@@ -1,0 +1,4 @@
+path,label,patient_id,patient_id_status,source,split,group_id,sha256
+downloads/normal/patient001.png,normal,source_a:patient001,filename_inferred_unverified,source_a,train,group001,REPLACE_WITH_FILE_SHA256
+downloads/pneumonia/image002.png,pneumonia,,unavailable,source_a,val,group002,REPLACE_WITH_FILE_SHA256
+downloads/tuberculosis/patient003.png,tuberculosis,source_b:patient003,filename_inferred_unverified,source_b,test,group003,REPLACE_WITH_FILE_SHA256
