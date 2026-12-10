@@ -1,4 +1,4 @@
-param([string]$Dataset = "$PSScriptRoot/data/data", [string]$Report = "$PSScriptRoot/data/audit")
+param([string]$Dataset = (Join-Path (Split-Path -Parent $PSScriptRoot) "data/data"), [string]$Report = (Join-Path (Split-Path -Parent $PSScriptRoot) "data/audit"))
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $Dataset).Path
 $rows = @(Import-Csv -LiteralPath (Join-Path $root 'dataset_splits_with_metadata.csv'))

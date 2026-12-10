@@ -7,7 +7,10 @@ from pathlib import Path
 
 from PIL import Image
 
-from xray import CLASSES, SPLITS, prepare, dataset_size, read_manifest, square_image
+from xray_model.config import CLASSES, SPLITS
+from xray_model.dataset import prepare, dataset_size
+from xray_model.manifest import read_manifest
+from xray_model.preprocessing import square_image
 
 
 class ManifestTests(unittest.TestCase):

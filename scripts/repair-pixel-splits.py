@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 
 
 def main():
-    manifest = Path("data/splits/manifest.csv").resolve()
+    manifest = (Path(__file__).resolve().parents[1] / "data/splits/manifest.csv")
     output = manifest.with_name("manifest_pixels.csv")
     if output.exists():
         raise ValueError(f"Refusing to overwrite {output}")
