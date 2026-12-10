@@ -1,7 +1,8 @@
 param([int]$Seed = 42)
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
 $ErrorActionPreference = 'Stop'
-$inventory = Join-Path $PSScriptRoot 'data/audit/image_inventory.csv'
-$output = Join-Path $PSScriptRoot 'data/splits'
+$inventory = Join-Path $ProjectRoot 'data/audit/image_inventory.csv'
+$output = Join-Path $ProjectRoot 'data/splits'
 if (Test-Path -LiteralPath $output) { throw 'data/splits already exists; preserve it or choose a new output before rerunning.' }
 $all = @(Import-Csv -LiteralPath $inventory)
 $rows = @($all | Where-Object label -in 'NORMAL','PNEUMONIA','TUBERCULOSIS' | Sort-Object path)
@@ -26,7 +27,7 @@ function Join-Group([string]$a, [string]$b) {
 $hashOwners = @{}
 $hintOwners = @{}
 foreach ($row in $rows) {
-    if (-not (Test-Path -LiteralPath (Join-Path "$PSScriptRoot/data/data" $row.path))) {
+    if (-not (Test-Path -LiteralPath (Join-Path "$ProjectRoot/data/data" $row.path))) {
         throw "Missing image: $($row.path)"
     }
     $parents[$row.path] = $row.path
