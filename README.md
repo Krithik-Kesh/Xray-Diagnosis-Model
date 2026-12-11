@@ -1,130 +1,250 @@
-# Chest X-ray classification
+<div align="center">
 
-Research classifier for **normal, pneumonia, and tuberculosis** using Ultralytics YOLO.
-The completed 50-epoch run achieved **97.61% accuracy on 2,091 internal test images**.
-Patient independence is not verified; these results do not establish clinical reliability.
+<img src="docs/assets/readme-banner.svg" alt="X-ray Explorer | a local research workspace for chest X-ray classification" width="100%">
 
-## Project structure
+# X-ray Explorer
 
-```text
-xray_model/             Active Python package
-  config.py             Shared labels, project paths, runtime configuration
-  cli.py                Command parsing and dispatch
-  manifest.py           Metadata, identity and split checks
-  preprocessing.py      Shared image padding
-  dataset.py            Prepared dataset creation and checks
-  training.py           Training and smoke tests
-  evaluation.py         Held-out evaluation and reports
-  inference.py          Single-image predictions
-  web.py                Local HTTP server and in-memory image uploads
-  transforms.py         Ultralytics dataset/trainer/validator adapters
-ui/                     Browser interface (HTML, CSS, JavaScript)
-scripts/                Dataset auditing and split maintenance tools
-examples/               Illustrative manifest schema
-notebooks/              Original experimental notebook
-archive/                Original starter script, preserved unchanged
-models/pretrained/      Downloaded pretrained YOLO checkpoint (ignored)
-tests/                  Manifest, preprocessing, and CLI regression tests
-data/                   Original images, split provenance, prepared images (ignored)
-runs/                   Trained weights, reports, and launch logs (ignored)
-xray.py                 Thin compatibility entry point
-xray_transforms.py      Compatibility imports for older checkpoints/code
-```
+**A focused desktop workspace for exploring chest X-ray predictions.**
 
-The CLI delegates to focused modules. Data validation and preprocessing do not import
-PyTorch; model dependencies load only for training, evaluation, and prediction.
-Default paths resolve from the project directory. Explicit user paths remain relative
-to the command's working directory. Historical data paths are retained so saved
-manifests and trained-run records remain valid.
+Upload an image. Inspect the prediction. Understand the model's output.
 
-## Windows executable
+[Quick start](#quick-start) &nbsp; | &nbsp; [Results](#evaluation-results) &nbsp; | &nbsp; [Development](#development) &nbsp; | &nbsp; [Build for Windows](#build-for-windows) &nbsp; | &nbsp; [Architecture](#architecture)
 
-The desktop launcher serves the same local UI and opens it in your default browser.
-It includes the trained checkpoint; no dataset or separate Python installation is
-needed on the destination computer. Close the console or press Ctrl+C to stop it.
+</div>
 
-Build from this project on Windows:
+---
+
+X-ray Explorer brings a trained YOLO classifier into its own native desktop window.
+It classifies chest X-rays as **normal**, **pneumonia**, or **tuberculosis**, with an
+image preview and a complete breakdown of the model's scores. A packaged Windows
+launcher includes the model and runtime, so the desktop build runs without a
+separate Python installation.
+
+| Desktop experience | Model | Internal test accuracy | Test set |
+| :--- | :--- | :--- | :--- |
+| Windows native application | YOLO26n classification | **97.61%** | **2,091 images** |
+
+> **Research software.** Predictions are not medical diagnoses. Patient independence
+> remains unverified, and the model has not been clinically validated.
+
+## Highlights
+
+- **A clear prediction workflow** - drag in a PNG or JPEG, preview it, and inspect all three class scores.
+- **Local image processing** - uploads are handled in memory and are not saved by the app.
+- **Full-image preprocessing** - aspect-preserving padding retains the complete image instead of cropping lung edges.
+- **A self-contained Windows build** - the launcher opens the interface and loads the bundled trained checkpoint.
+- **An auditable experiment** - split metadata, duplicate checks, training artifacts, and a per-class test report are retained locally.
+- **A modular Python pipeline** - shared inference logic powers both the interface and command-line tools.
+
+## Quick start
+
+### Windows desktop
+
+1. Open `dist/XrayExplorer/` in File Explorer.
+2. Double-click **`XrayExplorer.exe`**.
+3. The application opens in its own window, with the model ready to use.
+4. Choose or drop an image, then select **Run prediction**.
+
+The executable opens a dedicated application window using an embedded WebView2
+renderer. It does not launch an external browser or console window. Close the
+application window to stop both the interface and its local inference service.
+
+**Share the entire `XrayExplorer` folder, including `_internal`.** The executable
+is part of a folder bundle; copying only the `.exe` will not work. PyTorch and its
+native libraries account for most of the bundle's size.
+
+<details>
+<summary><strong>Desktop launch options</strong></summary>
+
+Check bundled assets and run a prediction through the local API:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
-.\.venv\Scripts\python.exe -m PyInstaller XrayExplorer.spec
-```
-
-Launch `dist/XrayExplorer/XrayExplorer.exe`. Share the **entire XrayExplorer folder**,
-including `_internal`, rather than the EXE by itself. PyTorch makes this folder large.
-This is a folder bundle, not a single-file executable. The model, UI, and recorded
-test summary are bundled as read-only assets; runtime caches use
-`%LOCALAPPDATA%/XrayExplorer/cache`. The app chooses an available loopback port.
-
-Optional launch arguments:
-
-```powershell
-.\dist\XrayExplorer\XrayExplorer.exe --no-browser --port 8765
 .\dist\XrayExplorer\XrayExplorer.exe --self-test path\to\xray.png
 ```
 
-The self-test starts a temporary local server, checks assets and status, predicts
-the supplied image through the API, and exits. It does not open a browser.
+The self-test exits when complete. To test the actual native window, use
+`--gui-self-test path/to/xray.png`. Add `--result-file result.json` to save diagnostic
+results when running the windowed executable. Startup errors are recorded in
+`%LOCALAPPDATA%/XrayExplorer/application.log`. Runtime caches are stored under
+`%LOCALAPPDATA%/XrayExplorer/cache`; uploaded images are not stored there.
 
-## Python environment
+</details>
 
-Use Python 3.12 and select `.venv/Scripts/python.exe` in VS Code.
+### Native application from source
+
+Install the desktop window dependencies and launch the native application:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-desktop.txt
+.\.venv\Scripts\python.exe desktop.py
+```
+
+The Windows build uses Microsoft Edge WebView2 Runtime. It is present on the tested
+Windows 11 machine and must also be available on the destination computer.
+
+The native application can also be opened through the project CLI:
+
+```powershell
+.\.venv\Scripts\python.exe -m xray_model app
+```
+
+**Image support:** PNG and JPEG | up to 12 MB | up to 20 megapixels.
+
+## Evaluation results
+
+The completed experiment trained for **50 epochs** and classified **2,041 of 2,091**
+held-out test images correctly. These results describe the project's internal test
+split, rather than performance on an independently collected clinical population.
+
+| Class | Test images | Correct predictions | Precision | Recall | F1 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Normal | 824 | 800 | 97.09% | 97.09% | 97.09% |
+| Pneumonia | 641 | 624 | 97.65% | 97.35% | 97.50% |
+| Tuberculosis | 626 | 617 | 98.25% | 98.56% | 98.41% |
+| **Overall** | **2,091** | **2,041** | | | | | | |
+
+There were **50 misclassifications**, including **17 pneumonia** and **7 tuberculosis**
+images predicted as normal. Model scores are not calibrated probabilities of disease.
+The classifier always chooses one of its three classes, even for unrelated images.
+
+<details>
+<summary><strong>Saved model and evaluation artifacts</strong></summary>
+
+| Artifact | Local path |
+| :--- | :--- |
+| Best validation checkpoint | `runs/classify/chest_xray_02ebf2b9/weights/best.pt` |
+| Final training checkpoint | `runs/classify/chest_xray_02ebf2b9/weights/last.pt` |
+| Detailed test report | `runs/classify/test_evaluation/test_report.json` |
+| Confusion matrix | `runs/classify/test_evaluation/confusion_matrix.png` |
+
+These artifacts exist in the local workspace and are ignored by Git. They are not
+included automatically when cloning the source repository. The desktop build bundles
+the best checkpoint and recorded test summary; it does not bundle the datasets.
+
+</details>
+
+## Development
+
+### Set up Python
+
+The tested environment uses **Python 3.12** and **CPU PyTorch**. Run these commands
+from the project root:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
 ```
 
-`requirements.txt` declares the direct dependencies; `requirements.lock.txt` records
-the tested Windows CPU environment. The installed PyTorch build is CPU-only.
-The RTX 2070 needs compatible CUDA-enabled PyTorch before using `--device 0`.
+Select `.venv/Scripts/python.exe` as the interpreter in your editor.
+`requirements.txt` declares direct dependencies; `requirements.lock.txt` records the
+tested Windows CPU environment. A compatible CUDA-enabled PyTorch build is required
+before selecting an NVIDIA GPU with `--device 0`.
 
-## Use the trained model
-
-Start the local graphical interface:
-
-```powershell
-.\.venv\Scripts\python.exe -m xray_model ui
-```
-
-Open **http://127.0.0.1:8765** in your browser. Choose or drop a PNG/JPEG, then
-select **Run prediction**. The page displays an image preview, predicted class,
-all three model scores, and processing time. Uploads stay in memory and are not
-saved by the app. The server listens only on this computer; press Ctrl+C to stop.
-Use `--port 8766` if the default port is occupied. The saved completed experiment
-is selected automatically; `--weights` and `--device` can override it.
-
-The server loads the checkpoint once and serializes prediction requests. The CLI
-and UI share `XrayPredictor`, so they use the same class checks and preprocessing.
-No additional Python or frontend dependencies are required. The UI includes file
-size/format checks and the backend independently verifies every uploaded image.
-
-Run from the project root:
+### Predict an image
 
 ```powershell
 .\.venv\Scripts\python.exe -m xray_model predict --weights runs/classify/chest_xray_02ebf2b9/weights/best.pt --image path/to/xray.png
+```
+
+### Evaluate the saved checkpoint
+
+```powershell
 .\.venv\Scripts\python.exe -m xray_model evaluate --weights runs/classify/chest_xray_02ebf2b9/weights/best.pt --device cpu
 ```
 
-`python xray.py ...` remains supported. Prediction pads the full image and uses the
-checkpoint's training size. Scores are not calibrated clinical disease probabilities.
-The model returns one of three classes even for unrelated images.
+Evaluation explicitly uses the prepared **test** split and saves plots plus a JSON
+report containing class-level precision, recall, specificity, and F1. Use validation
+data to choose settings; repeated tuning against test results compromises the test set.
 
-Existing artifacts:
-- Best trained checkpoint: `runs/classify/chest_xray_02ebf2b9/weights/best.pt`
-- Final checkpoint: `runs/classify/chest_xray_02ebf2b9/weights/last.pt`
-- Test report: `runs/classify/test_evaluation/test_report.json`
-- Confusion matrix: `runs/classify/test_evaluation/confusion_matrix.png`
+### Run the test suite
 
-The documented evaluation classified 2,041 of 2,091 images correctly. Class recall:
-normal 97.09%, pneumonia 97.35%, tuberculosis 98.56%. There were 50 errors,
-including 17 pneumonia and 7 tuberculosis images classified as normal.
-The test set should not be repeatedly used to choose training settings.
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
-## Prepare or retrain
+**24 tests passed** in the latest verification. Coverage includes split leakage,
+changed files, decoded-image duplicates, image padding, metadata preservation,
+CLI dispatch, native-window lifecycle and failure cleanup, packaged resource paths,
+HTTP routes, and upload validation.
+The API self-tests cover PNG and JPEG predictions. The native window also has an
+automated upload-and-predict test that exercises the actual interface.
 
-The dataset is already prepared; preparation is only needed to recreate it.
-Existing prepared outputs are never overwritten.
+## Build for Windows
+
+Install the build tooling in the project environment, then run PyInstaller:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\.venv\Scripts\python.exe -m PyInstaller XrayExplorer.spec
+```
+
+**Output:** `dist/XrayExplorer/XrayExplorer.exe`
+
+The spec bundles the interface, completed checkpoint, evaluation summary, Python
+runtime, embedded window integration, and required native libraries. Building requires the trained checkpoint
+and test report at the artifact paths above; training images are not required.
+The desktop launcher is an inference application, while data preparation and training
+remain available through the source CLI.
+
+## Architecture
+
+```text
+xray-model/
+|-- xray_model/            Model pipeline and application modules
+|   |-- desktop/           Native application boundary
+|   |   |-- application.py Lifecycle and dependency composition
+|   |   |-- window.py      WebView2 presentation
+|   |   |-- runtime.py     Windowed startup logging and error handling
+|   |   `-- diagnostics.py Explicit API/window verification
+|   `-- adapters/http.py   Internal UI-to-inference transport
+|-- ui/                    HTML, CSS, and JavaScript used by the native window
+|-- tests/                 Pipeline, CLI, upload, and desktop packaging tests
+|-- scripts/               Dataset auditing and split maintenance
+|-- docs/assets/           Documentation artwork
+|-- examples/              Example manifest schema
+|-- notebooks/             Original experimental notebook
+|-- archive/               Preserved original starter
+|-- models/                Pretrained weights (local)
+|-- data/                  Images and split provenance (local)
+|-- runs/                  Trained checkpoints and evaluation artifacts (local)
+|-- desktop.py             Native application entry point
+|-- XrayExplorer.spec      PyInstaller configuration
+|-- requirements-desktop.txt
+|-- xray.py                Compatible CLI entry point
+`-- xray_transforms.py     Compatibility imports for older checkpoints
+```
+
+The native window is the only graphical launch mode. Desktop composition owns the
+internal inference server's lifecycle and stops it when the window closes or fails
+to initialize. The HTTP adapter does not own window startup; diagnostic automation
+is separate from presentation and normal application flow.
+
+The window and command-line prediction tool share the same predictor and preprocessing. Model imports
+remain lazy, keeping data tools independent of PyTorch initialization. Default paths
+resolve from the project or bundle location, rather than the current working directory.
+
+## Dataset and training
+
+The active manifest is **`data/splits/manifest_pixels.csv`**. It excludes `UNKNOWN`
+and COVID-19 and assigns 13,959 images across three corrected splits.
+
+| Class | Training | Validation | Test |
+| :--- | ---: | ---: | ---: |
+| Normal | 3,842 | 823 | 824 |
+| Pneumonia | 2,991 | 641 | 641 |
+| Tuberculosis | 2,949 | 622 | 626 |
+| **Total** | **9,782** | **2,086** | **2,091** |
+
+Known duplicates and source-scoped filename groups stay in one split. Preparation
+rechecks file hashes and decoded pixels. Original metadata and repair records remain
+in `data/splits/` and `data/audit/` for provenance.
+
+**Patient identity remains a limitation:** filename-derived IDs are unverified, and
+7,303 images have no identifiable patient ID. Near-duplicates, unnamed patient overlap,
+and differences between data sources or patient populations may still affect results.
+
+<details>
+<summary><strong>Prepare data, run a smoke test, or retrain</strong></summary>
 
 ```powershell
 .\.venv\Scripts\python.exe -m xray_model prepare
@@ -132,33 +252,23 @@ Existing prepared outputs are never overwritten.
 .\.venv\Scripts\python.exe -m xray_model train --epochs 50 --device cpu
 ```
 
-Preparation reads `data/splits/manifest_pixels.csv` and writes padded 320x320 PNGs to
-`data/prepared_three_class`. It checks current file hashes, group separation, and
-identical decoded pixels across splits. Metadata stays in the prepared audit.json.
-A partial preparation is retained under `.incomplete` for inspection.
+Preparation creates 320 x 320 padded PNGs under `data/prepared_three_class/`, following
+the corrected manifest. Do not train directly from the original folders in `data/data/`;
+those folders retain the older assignments. Existing prepared outputs are never
+overwritten, and interrupted preparation remains under `.incomplete` for inspection.
 
-| Class | Train | Validation | Test |
-| --- | ---: | ---: | ---: |
-| normal | 3842 | 823 | 824 |
-| pneumonia | 2991 | 641 | 641 |
-| tuberculosis | 2949 | 622 | 626 |
-| Total | 9782 | 2086 | 2091 |
+The smoke test runs one epoch on 36 training and 18 validation images at 64 pixels.
+It checks the pipeline and never loads test images. Use `--output data/smoke_next`
+to choose a fresh output directory.
 
-UNKNOWN and COVID-19 are excluded. Original images remain under `data/data`;
-**do not train directly from those old split folders**. The corrected CSV is active.
-Duplicate files and source-scoped filename hints are kept in one split. Patient IDs
-are unverified where inferred, and unavailable for 7,303 images. Near-duplicates,
-unnamed patient overlap, and source/population confounding remain limitations.
-Original split metadata and repair reports remain in `data/splits` and `data/audit`.
+Full training uses batch size 16, seed 42, and early stopping with patience 15.
+Flips, cropping, random scaling, color jitter, automatic augmentation, and erasing
+are disabled. New runs preserve existing outputs by using incremented directories.
 
-A smoke test trains for one epoch using 36 training and 18 validation images at
-64 pixels; it does not assess diagnostic performance. Its output can be regenerated.
-Use `--output data/smoke_next` to choose a fresh smoke subset folder. Full training
-uses batch 16, seed 42, and early stopping patience 15. Flips, cropping, random
-scaling, color jitter, automatic augmentation, and erasing are disabled. New runs
-use fresh output directories; existing trained checkpoints are preserved.
+</details>
 
-Dataset maintenance tools, used to produce the saved provenance:
+<details>
+<summary><strong>Dataset maintenance tools</strong></summary>
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/audit-data.ps1
@@ -166,27 +276,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/split-data.ps1
 .\.venv\Scripts\python.exe scripts/repair-pixel-splits.py
 ```
 
-Split generation/repair refuse to overwrite existing outputs. The example manifest
-in `examples/manifest.example.csv` illustrates the schema; its paths and hashes are
-placeholders. The notebook in `notebooks/` and starter in `archive/` are historical
-references, not the current pipeline.
+Split generation and pixel repair refuse to overwrite existing outputs.
+`examples/manifest.example.csv` illustrates the schema with placeholder records.
+The notebook and archived starter are historical references; the active implementation
+lives in `xray_model/`.
 
-## Verification
+</details>
 
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
+## License and acknowledgments
 
-Tests exercise patient/group leakage, changed files, decoded duplicates, padding,
-preparation metadata, CLI routing, working-directory-independent defaults, web
-routes, invalid/oversized uploads, and image prediction requests.
-Checkpoint loading and inference are also checked during architecture changes.
-The original completed run and test report are retained; refactoring does not retrain.
+Project-authored source is provided under the [MIT License](LICENSE). Dependencies,
+model weights, and datasets retain their respective licensing terms. Review the
+Ultralytics and dataset terms before redistributing an application or model bundle.
 
-Keep image data and patient metadata private. Data, environments, caches, model
-weights, and runs are ignored by Git. Review source dataset and Ultralytics licenses
-before distributing the project.
+- [Ultralytics YOLO classification](https://docs.ultralytics.com/tasks/classify/)
+- [PyInstaller documentation](https://pyinstaller.org/en/stable/)
+- [Source chest X-ray dataset](https://www.kaggle.com/datasets/rifatulmajumder23/combined-unknown-pneumonia-and-tuberculosis)
 
-References:
-- https://docs.ultralytics.com/tasks/classify/
-- https://www.kaggle.com/datasets/rifatulmajumder23/combined-unknown-pneumonia-and-tuberculosis
+---
+
+<div align="center">
+
+**X-ray Explorer** &nbsp; | &nbsp; Local inference. Clear outputs. Traceable experiments.
+
+</div>

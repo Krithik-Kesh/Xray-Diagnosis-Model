@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 
 from PIL import Image
 
-from xray_model.web import MAX_UPLOAD, create_server
+from xray_model.adapters.http import MAX_UPLOAD, create_server
 
 
 class FakePredictor:

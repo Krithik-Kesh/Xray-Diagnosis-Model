@@ -20,9 +20,12 @@ datas = [
 ]
 datas += collect_data_files("ultralytics")
 datas += copy_metadata("ultralytics")
+datas += collect_data_files("webview")
 # Ultralytics lazily imports model definitions; checkpoint loading needs them even
 # when a static import scan cannot see those paths. Standard hooks handle Torch DLLs.
-hiddenimports = collect_submodules("ultralytics", filter=lambda name: not name.startswith("ultralytics.trackers")) + ["xray_transforms", "xray_model.transforms"]
+hiddenimports = collect_submodules("ultralytics", filter=lambda name: not name.startswith("ultralytics.trackers")) + [
+    "xray_transforms", "xray_model.transforms", "webview.platforms.winforms", "webview.platforms.edgechromium",
+]
 # Newer torchvision wheels load *_stable.pyd through torch.ops rather than a
 # Python import. Explicit collection handles those extensions and their DLLs.
 vision_path = Path(get_package_paths("torchvision")[1])
@@ -33,5 +36,5 @@ a = Analysis([str(root / "desktop.py")], pathex=[str(root)], binaries=binaries, 
              excludes=["IPython", "notebook", "pytest", "tensorboard", "tkinter"], noarchive=False)
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="XrayExplorer",
-          debug=False, bootloader_ignore_signals=False, strip=False, upx=False, console=True)
+          debug=False, bootloader_ignore_signals=False, strip=False, upx=False, console=False)
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="XrayExplorer")

@@ -12,6 +12,11 @@ from xray_model.config import MANIFEST, PREPARED, PRETRAINED, ROOT
 
 
 class CliTests(unittest.TestCase):
+    def test_app_command_opens_native_application(self):
+        with patch("xray_model.desktop.application.run_application") as run, patch.object(sys, "argv", ["xray.py", "app"]):
+            cli.main()
+        self.assertEqual(run.call_args.kwargs["port"], 0)
+
     def test_training_dispatch_uses_project_defaults_outside_project(self):
         previous = Path.cwd()
         with tempfile.TemporaryDirectory() as temporary:

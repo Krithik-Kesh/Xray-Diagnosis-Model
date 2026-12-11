@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+<title id="title">X-ray Explorer</title>
+<desc id="desc">A local research workspace for chest X-ray classification.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0d202b"/><stop offset="1" stop-color="#173d47"/></linearGradient><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#5f9ba5" stroke-opacity=".12"/></pattern></defs>
+<rect width="1200" height="330" rx="20" fill="url(#bg)"/><rect x="740" width="460" height="330" rx="20" fill="url(#grid)"/>
+<g font-family="Segoe UI,Arial,sans-serif"><rect x="52" y="44" width="53" height="53" rx="14" fill="#214b53" stroke="#40777b"/><text x="66" y="79" font-size="32" font-weight="700" fill="#fff">x</text><text x="86" y="83" font-size="21" font-weight="600" fill="#76decc">r</text>
+<text x="121" y="64" font-size="12" letter-spacing="3" fill="#91b4be">LOCAL RESEARCH WORKSPACE</text><text x="121" y="87" font-size="13" fill="#c0d3da">Windows application &#183; Python &#183; YOLO</text>
+<text x="52" y="171" font-size="57" font-weight="600" letter-spacing="-2" fill="#fff">X-ray Explorer</text><text x="55" y="210" font-size="21" fill="#bed1d9">Chest X-ray classification, on your desktop.</text>
+<g font-size="13" fill="#c6e6df"><rect x="54" y="246" width="91" height="31" rx="6" fill="#1c464c"/><text x="74" y="267">Normal</text><rect x="155" y="246" width="117" height="31" rx="6" fill="#1c464c"/><text x="173" y="267">Pneumonia</text><rect x="282" y="246" width="132" height="31" rx="6" fill="#1c464c"/><text x="298" y="267">Tuberculosis</text></g>
+<rect x="831" y="54" width="306" height="222" rx="14" fill="#0c242e" stroke="#315b65"/><text x="854" y="86" fill="#8eb4bd" font-size="11" letter-spacing="2">UPLOAD &#183; PREVIEW &#183; EXPLORE</text><rect x="854" y="105" width="260" height="1" fill="#31515c"/>
+<g fill="#b7d3dc"><rect x="855" y="127" width="90" height="7" rx="3" opacity=".65"/><rect x="855" y="174" width="113" height="7" rx="3" opacity=".65"/><rect x="855" y="221" width="100" height="7" rx="3" opacity=".65"/></g>
+<g fill="#213e49"><rect x="855" y="143" width="258" height="8" rx="4"/><rect x="855" y="190" width="258" height="8" rx="4"/><rect x="855" y="237" width="258" height="8" rx="4"/></g><rect x="855" y="143" width="193" height="8" rx="4" fill="#61d5be"/><rect x="855" y="190" width="54" height="8" rx="4" fill="#6b929d"/><rect x="855" y="237" width="30" height="8" rx="4" fill="#6b929d"/>
+</g></svg>

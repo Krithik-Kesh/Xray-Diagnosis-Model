@@ -1,4 +1,4 @@
-"""Loopback-only UI server; uploads are decoded in memory and never saved."""
+"""Internal desktop HTTP transport; uploads are decoded in memory and never saved."""
 import io
 import json
 import time
@@ -7,8 +7,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .config import ROOT, RUNS, FROZEN, TRAINED_WEIGHTS
-from .inference import XrayPredictor
+from ..config import ROOT, RUNS, FROZEN, TRAINED_WEIGHTS
+from ..inference import XrayPredictor
 
 MAX_UPLOAD = 12 * 1024 * 1024
 ASSETS = ROOT / "ui"
@@ -90,21 +90,10 @@ def create_server(weights, device="cpu", port=8765, predictor=None):
             except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning):
                 self.respond(400, {"error": "Could not read this image. Use a valid PNG or JPEG up to 20 megapixels."})
             except Exception:
-                # Keep server details out of the browser; the CLI retains diagnostics.
+                # Keep internal errors out of the UI; application logs retain diagnostics.
                 import traceback
                 traceback.print_exc()
                 self.respond(500, {"error": "Prediction failed. Please try again or check the server terminal."})
 
     return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
-
-def serve(args):
-    server = create_server(args.weights, args.device, args.port)
-    print(f"X-ray explorer: http://127.0.0.1:{server.server_port}", flush=True)
-    print("Press Ctrl+C to stop. Uploaded images are not saved.", flush=True)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()

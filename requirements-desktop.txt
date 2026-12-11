@@ -1,0 +1,2 @@
+# Embedded native window for the desktop executable.
+pywebview==6.2.1
