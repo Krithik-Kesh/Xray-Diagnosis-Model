@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d202b">
+  <title>X-ray Explorer · Research workspace</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="X-ray Explorer home"><span class="brand-mark">x<span>r</span></span><span>X-ray<br><strong>Explorer</strong></span></a>
+    <div class="workspace-label">RESEARCH WORKSPACE</div>
+    <div class="nav-item" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>Image explorer</div>
+    <div class="sidebar-note"><span class="small-label">THE MODEL</span><h2>One image.<br>Three classes.</h2><p>Explore the patterns learned by your chest X-ray classifier.</p><div class="class-tags"><span>Normal</span><span>Pneumonia</span><span>Tuberculosis</span></div></div>
+    <div class="sidebar-footer">YOLO classification<br><span>Local research prototype</span></div>
+  </aside>
+  <main>
+    <header><span class="breadcrumb">Workspace <span>/</span> Image explorer</span><span class="connection" id="connection">Connecting to model…</span></header>
+    <section class="intro"><span class="eyebrow">CHEST X-RAY CLASSIFICATION</span><h1>A closer look at your X-ray.</h1><p>Upload a chest X-ray to explore your model’s prediction.</p></section>
+    <div class="research-notice"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg><p><strong>For research and learning.</strong> Results are model predictions, not a medical diagnosis. This model has not been clinically validated.</p></div>
+    <div class="workbench">
+      <section class="panel image-panel" aria-labelledby="image-heading">
+        <div class="panel-heading"><h2 id="image-heading">Source image</h2><span id="file-kind" class="muted">PNG or JPEG</span></div>
+        <div id="drop-zone" class="drop-zone">
+          <div id="upload-prompt"><div class="upload-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="32" height="36" rx="4"/><path d="M24 31V16m-6 6 6-6 6 6M17 36h14"/></svg></div><h3>Drop your X-ray here</h3><p>or choose an image from your computer</p><button id="choose" type="button" class="secondary-button">Choose image</button><span class="file-hint">PNG or JPEG · Up to 12 MB</span></div>
+          <img id="preview" alt="Selected X-ray preview" hidden>
+        </div>
+        <input id="file" type="file" accept="image/png,image/jpeg" hidden>
+        <div class="file-details"><div><strong id="file-name">No image selected</strong><span id="file-meta">Your image stays on this computer.</span></div><button id="clear" class="text-button" type="button" hidden>Remove</button></div>
+        <div id="error" class="error" role="alert" hidden></div>
+        <button id="analyze" class="primary-button" type="button" disabled><span id="analyze-label">Run prediction</span><span id="spinner" class="spinner" hidden></span></button>
+        <p class="privacy-note">Images are processed in memory and aren’t saved by this app.</p>
+      </section>
+      <section class="panel results-panel" aria-labelledby="results-heading" aria-live="polite" aria-atomic="true">
+        <div class="panel-heading"><h2 id="results-heading">Prediction</h2><span id="result-status" class="muted">Awaiting image</span></div>
+        <div id="empty-result" class="empty-result"><div class="empty-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></div><h3>Ready when you are.</h3><p>Add an image and run a prediction.<br>Your model’s scores will appear here.</p></div>
+        <div id="result" hidden><div class="prediction-box"><span class="small-label">PREDICTED CLASS</span><h2 id="predicted-class"></h2><p><strong id="top-score"></strong> top model score</p></div><div class="scores-header"><h3>Class scores</h3><span>Model output</span></div><div id="scores"></div><p class="score-note">Scores show the model’s relative output. They are not calibrated probabilities of having a disease.</p><div id="result-time" class="result-time"></div></div>
+        <div class="result-footer"><span>3 classes</span><span>Full-image preprocessing</span></div>
+      </section>
+    </div>
+    <section class="model-context" aria-label="Model context"><div><span class="small-label">ABOUT THIS EXPERIMENT</span><h2>Know what you’re looking at.</h2><p>A model trained on curated chest X-ray datasets. Performance on new hospitals or patient populations may differ.</p></div><div class="stat"><strong id="test-accuracy">—</strong><span>Internal test accuracy</span></div><div class="stat"><strong id="test-count">—</strong><span>Test images</span></div><div class="stat"><strong id="device">—</strong><span>Processing device</span></div></section>
+    <footer>Patient independence remains unverified. The model always selects one of its three classes, including for unrelated images.</footer>
+  </main>
+</body>
+</html>

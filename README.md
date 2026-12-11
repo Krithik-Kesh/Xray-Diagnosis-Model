@@ -16,7 +16,9 @@ xray_model/             Active Python package
   training.py           Training and smoke tests
   evaluation.py         Held-out evaluation and reports
   inference.py          Single-image predictions
+  web.py                Local HTTP server and in-memory image uploads
   transforms.py         Ultralytics dataset/trainer/validator adapters
+ui/                     Browser interface (HTML, CSS, JavaScript)
 scripts/                Dataset auditing and split maintenance tools
 examples/               Illustrative manifest schema
 notebooks/              Original experimental notebook
@@ -35,7 +37,36 @@ Default paths resolve from the project directory. Explicit user paths remain rel
 to the command's working directory. Historical data paths are retained so saved
 manifests and trained-run records remain valid.
 
-## Environment
+## Windows executable
+
+The desktop launcher serves the same local UI and opens it in your default browser.
+It includes the trained checkpoint; no dataset or separate Python installation is
+needed on the destination computer. Close the console or press Ctrl+C to stop it.
+
+Build from this project on Windows:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\.venv\Scripts\python.exe -m PyInstaller XrayExplorer.spec
+```
+
+Launch `dist/XrayExplorer/XrayExplorer.exe`. Share the **entire XrayExplorer folder**,
+including `_internal`, rather than the EXE by itself. PyTorch makes this folder large.
+This is a folder bundle, not a single-file executable. The model, UI, and recorded
+test summary are bundled as read-only assets; runtime caches use
+`%LOCALAPPDATA%/XrayExplorer/cache`. The app chooses an available loopback port.
+
+Optional launch arguments:
+
+```powershell
+.\dist\XrayExplorer\XrayExplorer.exe --no-browser --port 8765
+.\dist\XrayExplorer\XrayExplorer.exe --self-test path\to\xray.png
+```
+
+The self-test starts a temporary local server, checks assets and status, predicts
+the supplied image through the API, and exits. It does not open a browser.
+
+## Python environment
 
 Use Python 3.12 and select `.venv/Scripts/python.exe` in VS Code.
 
@@ -49,6 +80,24 @@ the tested Windows CPU environment. The installed PyTorch build is CPU-only.
 The RTX 2070 needs compatible CUDA-enabled PyTorch before using `--device 0`.
 
 ## Use the trained model
+
+Start the local graphical interface:
+
+```powershell
+.\.venv\Scripts\python.exe -m xray_model ui
+```
+
+Open **http://127.0.0.1:8765** in your browser. Choose or drop a PNG/JPEG, then
+select **Run prediction**. The page displays an image preview, predicted class,
+all three model scores, and processing time. Uploads stay in memory and are not
+saved by the app. The server listens only on this computer; press Ctrl+C to stop.
+Use `--port 8766` if the default port is occupied. The saved completed experiment
+is selected automatically; `--weights` and `--device` can override it.
+
+The server loads the checkpoint once and serializes prediction requests. The CLI
+and UI share `XrayPredictor`, so they use the same class checks and preprocessing.
+No additional Python or frontend dependencies are required. The UI includes file
+size/format checks and the backend independently verifies every uploaded image.
 
 Run from the project root:
 
@@ -129,7 +178,8 @@ references, not the current pipeline.
 ```
 
 Tests exercise patient/group leakage, changed files, decoded duplicates, padding,
-preparation metadata, CLI routing, and working-directory-independent defaults.
+preparation metadata, CLI routing, working-directory-independent defaults, web
+routes, invalid/oversized uploads, and image prediction requests.
 Checkpoint loading and inference are also checked during architecture changes.
 The original completed run and test report are retained; refactoring does not retrain.
 

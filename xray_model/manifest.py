@@ -21,6 +21,8 @@ def read_manifest(path):
         records = list(reader)
     if not records:
         raise ValueError("Manifest is empty")
+    # Missing patient IDs remain missing. Connected group IDs still keep known
+    # filename relatives and duplicates together without inventing patient identity.
     patients, groups, hashes, paths = {}, {}, {}, set()
     for line, row in enumerate(records, 2):
         row.update({key: row[key].strip() for key in required})
@@ -50,6 +52,8 @@ def read_manifest(path):
         raise ValueError(f"Every split must include every class; missing: {missing}")
 
     def inspect(row):
+        # File hashes detect edits after splitting; pixel hashes also catch the
+        # same image re-encoded with different metadata or compression settings.
         image_path = Path(row["resolved_path"])
         with image_path.open("rb") as handle:
             actual_hash = hashlib.file_digest(handle, "sha256").hexdigest()
@@ -60,6 +64,7 @@ def read_manifest(path):
             return hashlib.sha256(str(image.size).encode() + image.tobytes()).hexdigest()
 
     with ThreadPoolExecutor(max_workers=4) as executor:
+        # Bound decoding concurrency so large source X-rays do not exhaust memory.
         for index, (row, digest) in enumerate(zip(records, executor.map(inspect, records)), 1):
             previous = hashes.setdefault(digest, (row["split"], row["label"]))
             if previous != (row["split"], row["label"]):

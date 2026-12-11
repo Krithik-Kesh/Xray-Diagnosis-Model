@@ -1,7 +1,7 @@
 """CLI parsing and dispatch; model imports remain lazy."""
 import argparse
 
-from .config import ROOT, MANIFEST, PREPARED, PRETRAINED, configure_runtime
+from .config import ROOT, MANIFEST, PREPARED, PRETRAINED, TRAINED_WEIGHTS, configure_runtime
 from .dataset import prepare
 from .training import train, smoke
 from .evaluation import evaluate
@@ -41,9 +41,20 @@ def main():
     infer.add_argument("--image", required=True)
     infer.add_argument("--size", type=int)
     infer.set_defaults(run=predict)
+    ui = commands.add_parser("ui", help="Serve the local upload-and-predict interface")
+    ui.add_argument("--weights", default=str(TRAINED_WEIGHTS))
+    ui.add_argument("--port", type=int, default=8765)
+    ui.add_argument("--device", default="cpu")
+    # Import only when requested so --help and data tools never initialize PyTorch.
+    def launch_ui(args):
+        from .web import serve
+        serve(args)
+    ui.set_defaults(run=launch_ui)
     for command in (fit, check, val, infer):
         command.add_argument("--device", default="cpu", help="cpu or GPU index, e.g. 0")
     args = parser.parse_args()
+    if args.command == "ui" and not 1 <= args.port <= 65535:
+        parser.error("--port must be between 1 and 65535")
     configure_runtime()
     if getattr(args, "size", None) is not None and args.size <= 0:
         parser.error("--size must be positive")

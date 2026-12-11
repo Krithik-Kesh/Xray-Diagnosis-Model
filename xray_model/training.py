@@ -20,6 +20,8 @@ def run_training(args, data, size):
     model = YOLO(args.model)
     if model.task != "classify":
         raise ValueError("Choose a classification checkpoint ending in -cls.pt")
+    # Use full-image transforms and validation-only checkpoint selection. The
+    # held-out test split is evaluated separately after choosing training settings.
     model.train(
         trainer=FullImageTrainer, data=str(data), epochs=args.epochs, imgsz=size, batch=args.batch,
         device=args.device, workers=args.workers, seed=42, deterministic=True,
@@ -40,6 +42,7 @@ def smoke(args):
     records = json.loads((data / "audit.json").read_text())
     selected = []
     for split, limit in (("train", 12), ("val", 6)):
+        # Sample distinct groups, not adjacent images of the same patient/duplicate.
         for label in sorted(CLASSES):
             seen = set()
             for row in records:

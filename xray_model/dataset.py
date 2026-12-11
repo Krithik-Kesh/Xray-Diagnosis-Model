@@ -16,6 +16,8 @@ def prepare(args):
     if output.exists():
         raise ValueError("Output already exists; choose a new directory to avoid stale images")
     records = read_manifest(args.manifest)
+    # Publish a prepared dataset only after every image and audit record is saved.
+    # A failed/interrupted write remains visibly incomplete instead of trainable.
     staging = output.with_name(output.name + ".incomplete")
     if staging.exists():
         raise ValueError(f"Previous partial preparation exists: {staging}; inspect it or choose a new output")

@@ -6,3 +6,5 @@ runs/
 *.pt
 *.onnx
 predictions.json
+build/
+dist/
