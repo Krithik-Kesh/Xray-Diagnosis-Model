@@ -1,0 +1,2 @@
+# Build tooling is separate from application dependencies.
+pyinstaller==6.22.3
